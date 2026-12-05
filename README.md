@@ -44,8 +44,8 @@ codename-aurora/
 |-- LICENSE           MIT
 |-- SECURITY.md       how to report a vulnerability
 |-- CODE_OF_CONDUCT.md
-|-- specs/            brainstorming.md; requirements, architecture and the rest as they come
-|   |-- features/     one folder per feature: spec.md, plan.md, tasks.md
+|-- specs/            brainstorming.md; architecture as it comes
+|   |-- features/     one folder per feature: spec.md, plan.md with its tasks
 |   \-- decisions/    ADRs
 |-- Aurora.slnx       the solution
 |-- global.json       .NET SDK and test runner (Microsoft.Testing.Platform)
@@ -93,7 +93,3 @@ executors in parallel, each in its own worktree on the files its task declares. 
 (`src/Aurora.Core/Contracts/`), project files or `Directory.Packages.props`: a missing package or reference goes back
 to the orchestrator. Tests that use the desktop (foreground, focus, input) run one at a time, by the orchestrator.
 Merges, releases and the real name stay with the owner.
-
-## Miscellaneous
-
-Nothing yet.

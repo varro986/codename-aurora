@@ -49,9 +49,12 @@ exception next to the rule it breaks, with the reason. Rules of a single project
   calls or queries, scans where a map is enough, queries without a time filter); the simplest form that does the job,
   no abstraction for a single use. Comments useful but minimal: only the non-obvious why, constraints, edge cases;
   never history dates.
-- **Tested locally first**: every project has a `cicd/` folder with its deterministic checks (tests, syntax, alignment
-  with configuration), run on the machine before every push by one shared runner; the remote CI repeats the same steps
-  and stays minimal (secrets scan on every push, the rest only when needed), so it never drifts from the local one.
+- **Tested locally first**: every project with code has a `cicd/` folder with its deterministic checks (tests, syntax,
+  alignment with configuration), run on the machine before every push by one shared runner. The remote CI runs the same
+  steps, never different ones, and only what one of these needs: a guard that must hold even if a machine is wrong (the
+  secrets scan on every push; the merge gate of a protected `main`), something the machines cannot do (another
+  operating system), or what costs nothing and takes little. Never remote: checks whose rules are private, secrets,
+  long jobs where minutes are paid.
 - **Testable**: logic in small pure functions, I/O at the edges; a test for every important behaviour (writes,
   idempotence, secrets) and for every fixed bug. Formats exchanged between projects have an example tested by both the
   writer and the reader.
@@ -100,8 +103,9 @@ What reaches it is already clean: no personal data, customer data or employer da
 
 ### README
 
-Sections with these names and in this order; a section that is not needed is omitted, never renamed. The first five
-say what the project is, the others how to work on it; the project's own sections go between Usage and Contributing.
+Five fixed sections say what the project is; five more, only when needed, say how to work on it. Names and order as
+here; a section is omitted, never renamed. What would be a list of ideas or things to do goes to `brainstorming.md`,
+not to the README.
 
 1. `# <Name>` and one line: what it is.
 2. Goal: why it exists, what problem it solves, for whom (1-3 lines).
@@ -109,17 +113,16 @@ say what the project is, the others how to work on it; the project's own section
 4. Technologies: languages, runtimes, services, main versions; for anything not C#, bash or PowerShell, the reason.
 5. Dependencies: table `From | What it uses | Type` (project, library, service, machine), or "None"; also who depends
    on this project.
-6. Architecture: the folder tree (code block, one line per entry), components and flows; a mermaid diagram only if
-   needed.
-7. Rules: the project's own.
-8. Installation (only if something is installed). 9. Usage (only if it is run). 10. The project's own sections.
-11. Contributing: change, test, ship (only if there is code). 12. Tests: exact commands and what they cover.
-13. Agents: what can run in parallel and who does it, contracts not to touch, the orchestrator's checks, what stays
-    with the owner. 14. Miscellaneous: always present ("Nothing yet." is fine). 15. To do (only if needed).
+6. Architecture (when needed): the folder tree (code block, one line per entry), components and flows; a mermaid
+   diagram only if needed.
+7. Rules (when needed): the project's own.
+8. Usage (when it is installed or run): installation, commands, how to change and ship.
+9. Tests (when there is code): the `cicd/` steps and how to run them.
+10. Agents (when work is split): what runs in parallel and who does it, contracts not to touch, what stays with the
+    owner.
 
 A repository documented in Italian uses the same sections with Italian titles (Obiettivo, Descrizione, Tecnologie,
-Dipendenze, Architettura, Regole del progetto, Installazione, Uso, Come intervenire, Prove, Agenti, Miscellanea, Da
-fare).
+Dipendenze, Architettura, Regole del progetto, Uso, Prove, Agenti).
 
 ### Working with agents
 
@@ -165,9 +168,9 @@ What holds for every product, on top of the common rules.
 
 ### Spec driven development
 
-The product is built from its specs, following the GitHub Spec Kit model: constitution (`AGENTS.md`), spec, plan,
-tasks, implementation. The layout below is the required skeleton; entries marked `(when needed)` and names with `NNN`
-are added as the work requires them.
+The product is built from its specs, on a reduced GitHub Spec Kit model: constitution (`AGENTS.md`), spec, plan with
+its tasks, implementation. The README is the vision. The layout below is the required skeleton; entries marked
+`(when needed)` and names with `NNN` are added as the work requires them.
 
 ```
 |-- README.md, AGENTS.md, CLAUDE.md, CONTRIBUTING.md, LICENSE, SECURITY.md, CODE_OF_CONDUCT.md
@@ -175,23 +178,21 @@ are added as the work requires them.
 |-- .githooks/
 |   \-- pre-commit               gitleaks on staged files
 |-- .github/
-|   |-- workflows/               CI: gitleaks, then build and tests
+|   |-- workflows/               CI: gitleaks, then the cicd/ steps on pull requests
 |   |-- ISSUE_TEMPLATE/          bug report and idea forms
 |   |-- pull_request_template.md
 |   \-- dependabot.yml           updates of dependencies and GitHub Actions
 |-- .claude/agents/              executor.md, reviewer.md, microtask.md: model and tools only (when needed)
 |-- specs/
 |   |-- brainstorming.md
-|   |-- vision.md, glossary.md   (when needed)
-|   |-- requirements.md          REQ-F / REQ-NF, ISO 25010 (when needed)
-|   |-- architecture.md          reduced arc42 + C4 (when needed)
-|   |-- decisions/               ADRs (Nygard), never edited: a changed decision is a new ADR
+|   |-- architecture.md          reduced arc42 + C4, quality goals, glossary (when needed)
+|   |-- decisions/               ADRs (Nygard), never edited: a changed decision is a new ADR (when needed)
 |   |   \-- NNNN-title.md
 |   \-- features/                one folder per feature: the unit of work
 |       \-- NNN-name/
-|           |-- spec.md          stories and Given/When/Then criteria (what)
-|           |-- plan.md          how: components, contracts and interfaces it touches, risks
-|           \-- tasks.md         tasks: id, files touched, depends on, role, "done when"
+|           |-- spec.md          the idea it comes from, stories and Given/When/Then criteria (what)
+|           \-- plan.md          how: components, contracts, risks; then the tasks table: id, files touched,
+|                                depends on, role, "done when"
 |-- cicd/                        the product's local checks, run before every push (common rules, "Code")
 |-- src/
 |-- tests/
@@ -200,11 +201,12 @@ are added as the work requires them.
 
 - `specs/brainstorming.md` is the product's brainstorming (common rules, "Brainstorming") while only the owner works
   on the product; with contributors, GitHub Issues take the place of its ideas.
-- An idea becomes a requirement only with the owner's yes. Traceability: an accepted idea becomes a REQ, the REQ cites
-  the features and ADRs that implement it; "done when" points to the Given/When/Then criteria, so it is a passing test.
+- An idea becomes work only with the owner's yes: it becomes a feature whose `spec.md` cites it (`IDEA-n`), and its
+  status in `brainstorming.md` points back to the feature. "Done when" points to the Given/When/Then criteria, so it is
+  a passing test.
 - A file is added when it is needed, not before. The README stays short and points to `specs/`.
 
-### Parallel work from tasks.md
+### Parallel work from the tasks
 
 - Tasks are written to be parallel: each declares the files it touches and what it depends on. Two tasks with no
   shared files and no open dependencies run together, one executor each in its own worktree.

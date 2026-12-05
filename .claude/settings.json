@@ -1,14 +1,23 @@
 {
   "permissions": {
+    "allow": [
+      "PowerShell(pwsh -NoProfile -File *tools/*)",
+      "PowerShell(pwsh -NoProfile -File *cicd/*)",
+      "PowerShell(dotnet build*)",
+      "PowerShell(dotnet test*)",
+      "PowerShell(dotnet restore*)",
+      "Bash(pwsh -NoProfile -File *tools/*)",
+      "Bash(pwsh -NoProfile -File *cicd/*)",
+      "Bash(dotnet build*)",
+      "Bash(dotnet test*)",
+      "Bash(dotnet restore*)",
+      "PowerShell(Invoke-Pester *)"
+    ],
     "ask": [
-      "Bash(git commit *)",
-      "Bash(git -C * commit *)",
       "Bash(git push *)",
       "Bash(git -C * push *)",
       "Bash(gh pr create *)",
       "Bash(gh pr merge *)",
-      "PowerShell(git commit *)",
-      "PowerShell(git -C * commit *)",
       "PowerShell(git push *)",
       "PowerShell(git -C * push *)",
       "PowerShell(gh pr create *)",
